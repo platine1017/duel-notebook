@@ -1,0 +1,121 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>普通對弈 · 對局手記</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f3ee;color:#213844;font:16px/1.65 system-ui,"Microsoft JhengHei",sans-serif}main{max-width:950px;margin:auto;padding:32px 18px}header{background:#142e3c;color:white;padding:26px;border-radius:18px}h1,h2,p{margin:5px 0 12px}h1{font-size:clamp(22px,4vw,32px)}h2{font-size:19px}small,footer{font-size:14px;color:#566975}header small{color:#d6e5ea}.grid,.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.grid>*{flex:1;min-width:125px}.grid strong{display:block;font-size:29px}.red{color:#af393d}.blue{color:#176097}header .red{color:#ffaea4}header .blue{color:#95d4ff}.bar{height:10px;display:flex;background:#637987;border-radius:7px;overflow:hidden;margin:12px 0 18px}.bar i{background:#ee897b}.bar b{background:#68b7ed}section,details{background:white;border:1px solid #dddeda;border-radius:14px;padding:18px;margin:16px 0}details details{padding:12px;margin:8px 0}summary{cursor:pointer;font-weight:600;padding:4px}button,select,input,.file{font:inherit;padding:8px 13px;border-radius:9px;border:1px solid #c7d1d4;background:white;color:inherit;max-width:100%}button,.file,select{cursor:pointer}button:hover,.file:hover{background:#e9f4f1}.primary,.primary:hover{background:#126454;color:white;border-color:#126454}button:disabled{opacity:.45;cursor:default}button[aria-pressed=true]{background:#173d53;color:white}#slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:6px;margin:12px 0}#slots button{padding:7px 3px;font-size:14px}#slots span{display:block;font-size:12px}#record{background:#f2f6f6;padding:14px;border-radius:12px;margin:14px 0}form label{display:grid;font-size:14px}form input[type=number]{width:96px}#msg{color:#a13924}table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:7px;border-bottom:1px solid #e6e8ea;text-align:left}.scroll{overflow:auto;max-height:390px}th{background:#eff4f4;position:sticky;top:0}footer{padding:12px 0}button:focus-visible,summary:focus-visible{outline:3px solid #d39330}@media(max-width:520px){main{padding:12px}header,section,details{padding:14px}.grid>*{min-width:85px}.grid strong{font-size:23px}.actions{gap:6px}button{padding:9px}td{padding:5px}}
+header,#rounds{display:none}main{padding:0}</style>
+<main><header><small id="caption"></small><h1 id="title"></h1><div class="grid" id="totals"></div><div class="bar"><i></i><b></b></div><small id="other"></small></header>
+<section><div class="actions"><h2>這場有跟上嗎？</h2><small id="progress"></small></div>
+<div class="actions"><button id="prev">上一場</button><select id="day" aria-label="日期"></select><button id="next">下一場 →</button><button id="now">依現在時間定位</button></div>
+<div id="slots"></div><div id="record"></div>
+<small id="score"></small><div id="msg" role="status"></div>
+<details><summary>調整日期與場次</summary><form id="settings"><p>香港時間，每天包含最後一個時段。更改日期會按實際日期對應舊紀錄。</p><div class="actions">
+<label>開始日期<input required type="date" name="date"></label>
+<label>天數<input required type="number" name="days" min="1" max="3660"></label>
+<label>首場<input type="time" name="first" required></label>
+<label>末場<input type="time" name="last" required></label>
+<label>間隔（分鐘）<input type="number" name="gap" min="1" required></label>
+<button class="primary">套用</button></div></form></details>
+<small>紀錄存於本機瀏覽器。換檔案或裝置前，先匯出備份。</small><div class="actions"><button id="export">匯出手記</button><label class="file">匯入手記<input hidden type="file" id="import" accept=".json"></label></div>
+</section>
+<details id="rounds"><summary id="label"></summary><p>選擇種子查看單場。時間以戰鬥邏輯秒表示，實際輸贏手記與模擬分開保存。</p><div id="games"></div></details>
+<footer>本頁只記錄選擇及賽果，不會替你下注。模擬採用候選配置 918，現服時限與判勝規則未核實。所有比例使用完整請求場數。</footer></main>
+<script>
+'use strict';
+const data={"title":"對局手記","version":"P10.05","summary":{"n":0,"counts":{"red":0,"blue":0,"draw":0,"undecided":0,"unsupported":0,"error":0,"timeout":0},"rates":{"red":null,"blue":null,"draw":null,"undecided":null,"unsupported":null,"error":null,"timeout":null},"deadline":0},"rows":[]};
+const $=id=>document.getElementById(id),el=(tag,text,parent)=>{const a=document.createElement(tag);a.textContent=text;parent.append(a);return a};
+function button(parent,name,action,cls=''){const a=el('button',name,parent);a.className=cls;a.onclick=action;return a}
+const labels={red:'紅勝',blue:'藍勝',draw:'平手',timeout:'安全停止',error:'錯誤',unsupported:'未支援',undecided:'未決'};
+const {n,counts,rates,deadline}=data.summary;
+$('title').textContent=data.title;$('caption').textContent=data.version+'　／　工程模擬分布　·　共 '+n+' 場';
+for(const k of ['red','blue','draw']){
+const box=el('div',labels[k]+' '+counts[k]+' 場',$('totals'));box.className=k;el('strong',(rates[k]*100).toFixed(1)+'%',box);
+}
+document.querySelector('.bar i').style.width=rates.red*100+'%';document.querySelector('.bar b').style.width=rates.blue*100+'%';
+$('other').textContent=['undecided','timeout','unsupported','error'].map(k=>labels[k]+' '+counts[k]).join('　')+'　｜　其中 '+deadline+' 場由引擎時限判定';
+const clock=()=>new Date(Date.now()+28800000).toISOString(),key='duel.notes.v1';
+const defaults={date:clock().slice(0,10),days:7,first:'10:00',last:'22:00',gap:120};
+let db={config:defaults,notes:{}},pos=0,times=[],days=[];
+const mins=x=>Number(x.slice(0,2))*60+Number(x.slice(3)),pad=x=>String(x).padStart(2,'0');
+function valid(c){return c&&/^\d{4}-\d\d-\d\d$/.test(c.date)&&Number.isFinite(Date.parse(c.date))&&Number.isInteger(c.gap)&&c.gap>0&&Number.isInteger(c.days)&&c.days>0&&c.days<=3660&&[c.first,c.last].every(t=>/^([01]\d|2[0-3]):[0-5]\d$/.test(t))&&mins(c.last)>=mins(c.first)&&!((mins(c.last)-mins(c.first))%c.gap)}
+function restore(x){
+ if(!valid(x.config)||!x.notes||typeof x.notes!=='object'||Object.values(x.notes).some(r=>!['','red','blue'].includes(r.pick)||!['','red','blue','draw'].includes(r.win)))throw Error('手記格式不符');
+ db=x;
+}
+try{const raw=localStorage.getItem(key);if(raw)restore(JSON.parse(raw))}catch{$('msg').textContent='無法讀取舊手記，可匯入備份。'}
+function save(){try{localStorage.setItem(key,JSON.stringify(db));$('msg').textContent=''}catch{$('msg').textContent='瀏覽器無法保存，離開前請匯出手記。'}}
+function locate(){
+ const stamp=clock(),date=stamp.slice(0,10),t=stamp.slice(11,16);
+ let i=days.indexOf(date);
+ if(i<0)return date<days[0]?0:days.length*times.length-1;
+ if(t<times[0])return i*times.length;
+ return i*times.length+times.filter(x=>x<=t).length-1;
+}
+function init(){
+ const c=db.config;
+ for(const k in defaults)$('settings').elements[k].value=c[k];
+ days=Array.from({length:c.days},(_,i)=>new Date(Date.parse(c.date)+i*86400000).toISOString().slice(0,10));
+ times=[];for(let m=mins(c.first);m<=mins(c.last);m+=c.gap)times.push(pad(Math.floor(m/60))+':'+pad(m%60));
+ $('day').replaceChildren();days.forEach((day,i)=>$('day').add(new Option('第 '+(i+1)+' 天 · '+day,i)));
+ pos=locate();render();
+}
+function render(){
+ const d=Math.floor(pos/times.length),day=days[d],stamp=day+' '+times[pos%times.length],r=db.notes[stamp],total=days.length*times.length;
+ $('day').value=d;$('prev').disabled=!pos;$('next').disabled=pos===total-1;
+ $('progress').textContent='第 '+(pos+1)+' / '+total+' 場　·　'+stamp;
+ $('slots').replaceChildren();times.forEach((time,i)=>{
+  const item=db.notes[day+' '+time],idx=d*times.length+i;
+  const btn=button($('slots'),time,()=>{pos=idx;render()});btn.setAttribute('aria-pressed',idx===pos);
+  el('span',item?labels[item.win]||'待補結果':'未記錄',btn)
+ });
+ const box=$('record');box.replaceChildren();
+ function update(){save();render()}
+ if(!r){button(box,'賭下去了嗎？',()=>{db.notes[stamp]={pick:'',win:''};update()},'primary');
+ el('small','　沒投直接按「下一場」即可。',box)}
+ else{
+ for(const [field,label,opts] of [['pick','我投了哪邊？',['red','blue']],['win','最後誰贏？',['red','blue','draw']]]){
+ const row=el('p','',box);row.className='actions';el('b',label,row);
+ opts.forEach(k=>{const b=button(row,field==='pick'?(k==='red'?'紅方':'藍方'):labels[k],()=>{r[field]=r[field]===k?'':k;update()},k);b.setAttribute('aria-pressed',r[field]===k)})
+ }
+ button(box,'取消這場紀錄',()=>{if(!r.pick&&!r.win||confirm('清除 '+stamp+' 的手記？')){delete db.notes[stamp];update()}});
+ }
+ const records=Object.entries(db.notes).filter(([k])=>days.includes(k.slice(0,10))&&times.includes(k.slice(11))).map(x=>x[1]);
+ const done=records.filter(x=>x.pick&&x.win);
+ $('score').textContent='本期已投 '+records.length+' 場　·　待補 '+(records.length-done.length)+' 場　·　猜中 '+done.filter(x=>x.pick===x.win).length+' / '+done.length+' 場';
+}
+$('day').onchange=()=>{pos=Number($('day').value)*times.length+pos%times.length;render()};
+$('next').onclick=()=>{pos++;render()};$('prev').onclick=()=>{pos--;render()};$('now').onclick=()=>{pos=locate();render()};
+$('settings').onsubmit=e=>{e.preventDefault();const c=Object.fromEntries(new FormData(e.target));c.days=Number(c.days);c.gap=Number(c.gap);if(!valid(c))return alert('請確認首末時間，間隔需能剛好排到末場。');db.config=c;save();init()};
+$('export').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='對弈手記-'+db.config.date+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$('import').onchange=async e=>{try{const f=e.target.files[0];if(f&&confirm('用備份取代本機手記？')){restore(JSON.parse(await f.text()));save();init()}}catch{$('msg').textContent='無法匯入，請選擇手記備份。'}finally{e.target.value=''}};
+init();
+
+function table(parent,labels,rows){
+ const wrap=el('div','',parent);wrap.className='scroll';const t=el('table','',wrap),head=el('tr','',t);
+ for(const name of labels)el('th',name,head);
+ for(const row of rows){const tr=el('tr','',t);for(const item of row)el('td',item,tr)}
+}
+function show(node,r){
+ if(!r.trace){el('p',r.reason,node);return}
+ const name=id=>{const x=r.seats[id-1];return x?(id<=5?'紅':'藍')+((id-1)%5+1)+' '+(x.name||data.names[x.heroId]):id===11?'裁判':'實體 '+id};
+ const last=r.trace.filter(x=>x[1]==='state').at(-1)?.[2]||[];
+ el('p','時限 '+r.deadline+' 秒　·　'+r.casts.length+' 次施法　·　'+r.trace.filter(x=>x[1]==='soul').length+' 筆御魂觸發',node);
+ table(node,['席位','御魂','最後觀測 HP','鬼火'],last.map(([i,hp,fire])=>[name(i),r.seats[i-1]?.soul||data.souls[r.seats[i-1]?.soulId],Math.round(hp),fire]));
+ const lines=r.casts.map(x=>[Number((x.time-r.start).toFixed(2)),name(x.uid),x.coordinate?'協戰':'施法',x.skill]);
+ for(const [t,k,a,b,c,d,crit,heal,shield] of r.trace){
+ const time=t/100;
+ if(k==='calc')lines.push([time,name(a),c+' → '+name(b),(d>0?'+':'')+Number(d.toFixed(2))+(crit?' 暴擊':'')+(heal?' 治療暴擊':'')+(shield?' 吸收 '+Math.round(shield):'')]);
+ if(k==='soul')lines.push([time,name(a.uid),'御魂',data.souls[a.card]]);
+ if(k==='turn')lines.push([time,name(a),b?'插隊':'回合開始','']);
+ if(k==='add')lines.push([time,name(a),'入場',c?'主人 '+name(c):b]);
+ }
+ el('h3','施法與結算',node);table(node,['秒','來源','事件','數值或技能'],lines.sort((a,b)=>a[0]-b[0]));
+}
+$('label').textContent=n===1?'單場戰報':'查看 '+n+' 場結果';
+$('rounds').open=n===1;
+for(const r of data.rows){
+ const box=el('details','',$('games'));
+ const type=r.reason==='candidate-deadline'?'時限判定':r.reason==='original-end'?'自然結束':labels[r.status];
+ el('summary','種子 '+r.seed+'　'+labels[r.status]+'　·　'+type+(Number.isFinite(r.time)?'　'+r.time.toFixed(2)+' 秒':''),box).className=r.status;
+ box.ontoggle=()=>{if(box.open&&box.childElementCount===1)show(box,r)};
+ box.open=n===1
+}
+</script></main></html>

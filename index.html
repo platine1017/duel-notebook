@@ -1,0 +1,38 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'">
+<meta name="theme-color" content="#103b40"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./192.png"><title>對弈手帖</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f5f3ee;color:#203d42;font:15px/1.55 "Microsoft JhengHei",system-ui,sans-serif}main{max-width:1300px;margin:auto;padding:0 24px 36px}header{position:relative;overflow:hidden;background:#103b40;color:white;padding:22px 32px;margin-bottom:16px;border-radius:0 0 20px 20px}header:after{content:"";position:absolute;right:-6%;bottom:-130px;width: fifty%;width:48%;height:300px;border-radius:50%;background:repeating-radial-gradient(ellipse at bottom,#b2d8ce44 0 1px,transparent 2px 14px);transform:rotate(-13deg)}header i{position:absolute;right:15%;width:92px;aspect-ratio:1;border-radius:50%;background:#f3c383;top:32px}h1{font:600 32px serif;letter-spacing:5px;margin:4px 0 10px}header small{color:#e6d2ac;letter-spacing:2px}nav,.line,.controls,.team,.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}nav{border-bottom:1px solid #cad5d1;margin-bottom:16px}nav button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;font-weight:bold}nav .on{color:#086f61;border-color:currentColor}button,select,input,.file{font:inherit;color:inherit;border:1px solid #d5ded9;background:white;border-radius:8px;padding:8px 12px;min-width:0}button,.file,select{cursor:pointer}button:hover,.file:hover{background:#e5f0ed}button:disabled{opacity:.55;cursor:progress}button:focus-visible,input:focus,select:focus{outline:2px solid #167b70}input:invalid{background:#ffebe6}section,.panel{background:white;border:1px solid #dde2db;border-radius:14px;padding:16px;margin:12px 0}.tools span{margin-left:auto}small,.muted{color:#536970;font-size:13px}h2,h3,p{margin:5px 0}h2{font-size:18px}.sheet{overflow:auto}.team{justify-content:space-between;margin:0 0 8px}.team b{font-size:18px}.team button{padding:4px 10px}.red{border-left:5px solid #be5144}.blue{border-left:5px solid #34779a}.red b{color:#ae4539}.blue b{color:#25628a}table{border-collapse:collapse;width:100%;min-width:955px;table-layout:fixed}th{text-align:left;font-size:13px;color:#596e73;padding-left:5px}td{padding:3px}td input,td select{width:100%;padding:6px 5px;font-variant-numeric:tabular-nums}td input[type=number]{appearance:textfield;text-align:right}td input::-webkit-inner-spin-button{appearance:none}td button{padding:6px 7px}tr:hover{background:#f0f4f0}th:first-child{width:30px}th:nth-child(2){width:17%}th:nth-child(3){width:13%}th:last-child{width:70px}label{font-size:14px}.controls label{display:grid;gap:4px}.controls input[type=number]{width:94px}.controls{align-items:end;gap:14px}.main{background:#09695f;color:white;font-weight:700;border:0;padding:12px 25px}.main:hover{background:#09554e}.controls .main{margin-left:auto}iframe{width:100%;height:78vh;border:0}dialog{border:1px solid #b9cac5;border-radius:16px;max-width:94vw;width:460px}dialog::backdrop{background:#17303b66}dialog select,dialog input{width:100%;margin:6px 0}dialog img{width:48px}#notice{color:#92391c;font-weight:bold}progress{accent-color:#177268;width:180px}#work{position:sticky;bottom:4px;box-shadow:0 3px 18px #12362c17;z-index:2}a{color:#0b695e}summary{cursor:pointer}#runs button{margin:3px}#runs .active{background:#163d43;color:white}[hidden]{display:none!important}@media(max-width:750px){main{padding:0 8px}header{padding:18px}header i{width:48px;right:7%}section{padding:9px}#work{position:static}.tools span{margin-left:0}button{font-size:14px}.controls{gap:7px}td:nth-child(2){position:sticky;left:0;background:white}}
+</style><style>
+#capture{width:min(1160px,94vw);max-width:94vw;max-height:91vh;padding:24px;overflow:auto}
+#capture .line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#capture h2{margin:0 auto 0 0}#preview{width:100%;max-height:30vh;object-fit:contain}
+#capture input{width:100%;min-width:60px;box-sizing:border-box}#capture td:nth-child(2),#capture td:nth-child(3){width:14%}
+#capture input.gap{background:#fff2dd;border-color:#bb620b}#capture textarea{width:100%;box-sizing:border-box}
+#capture table{min-width:840px}#capture p{margin:12px 0}#scanStatus{font-weight:bold;color:#87461f}
+</style>
+<link rel="stylesheet" href="./mobile.css"><style>
+main{max-width:740px}section{padding:18px}.file,button{display:inline-block;margin:5px 0}#notice{font-size:14px}.roster{padding:12px 0;border-bottom:1px solid #e4e4e4}.roster span{display:block;font-size:14px;color:#536970}.main{width:100%}#connect{font-size:13px;color:#396c64}header{padding-top:calc(22px + env(safe-area-inset-top))}#records{height:78dvh}#setup{line-height:1.8}</style>
+<body><main><header><i></i><small>5 × 5　／　隨身版</small><h1>對弈手帖</h1>陣容辨識　·　對局手記</header>
+<nav><button class="on" id="roster">陣容</button><button id="journal">手記</button></nav>
+<div id="home"><section><small id="connect">準備離線檔案中</small>
+<div id="setup"><h2>先載入圖庫</h2>首次使用請選取「私人辨識資料.json」。圖庫只存在此瀏覽器。加入主畫面後若未顯示，請在主畫面版本再匯入一次。</div>
+<label class="file">匯入私人辨識資料<input id="private" type="file" hidden accept=".json"></label>
+<button class="main" id="scanOpen" disabled>＋ 辨識新一場</button>
+<p class="muted">選取紅藍兩張陣容詳情，順序不限。離線版可辨識、匯出陣容及記手記。模擬請在電腦版匯入陣容。</p><div role="status" id="notice"></div></section>
+<div id="result" hidden><button id="export" class="main">匯出陣容給電腦版</button><section class="red" id="red"></section><section class="blue" id="blue"></section></div></div>
+<iframe id="records" title="對局手記" hidden src="./notes.html"></iframe></main><dialog id="capture">
+<div class="line"><h2>匯入新一場</h2><button id="scanClose">暫存並關閉</button></div>
+<p>陣容詳情截圖會自動分紅藍，先貼哪方都可以。也可以貼上整隊文字。所有辨識都在本機完成。</p>
+<div class="line"><select id="scanSide"><option value="0">紅方</option><option value="1">藍方</option></select>
+<label class="file">選取一或兩張截圖<input hidden id="scanFile" multiple type="file" accept="image/*"></label><span id="scanStatus" role="status"></span></div>
+<img hidden id="preview" alt="原始截圖">
+<details><summary>貼上文字或檢視辨識原文</summary><p>每席一行，5 或 10 行。依下表順序，後四欄用百分數，例如 80、150、0、20。</p>
+<textarea rows="5" id="raw" placeholder="大天狗 被服 6500 23000 400 120 80 150 0 20"></textarea><button id="scanText">讀取文字</button></details>
+<div style="overflow:auto"><table><thead><tr><th>席</th><th>式神</th><th>御魂</th><th>攻擊</th><th>生命</th><th>防禦</th><th>速度</th><th>暴擊 %</th><th>暴傷 %</th><th>命中 %</th><th>抵抗 %</th></tr></thead><tbody id="draft"></tbody></table></div>
+<datalist id="heroOptions"></datalist><datalist id="soulOptions"></datalist>
+<p>橙色欄位需要補選或修正。確認前會保留原陣容。</p>
+<label><input type="checkbox" id="remember" style="width:auto;min-width:0" checked> 匯入後在此裝置記住我補選或改正的式神與御魂圖樣</label>
+<details id="patterns"><summary>我的辨識圖庫</summary>
+<p id="patternStatus"></p><p>只保存在這個瀏覽器。換裝置時請匯出後在新裝置匯入。只有圖樣特徵及名稱，沒有整張截圖。</p>
+<button id="patternExport">匯出自訂圖樣</button><label class="file">合併圖樣備份<input id="patternImport" type="file" hidden accept=".json"></label><button id="forget">清除自訂圖樣</button></details><button id="scanApply" class="main"></button></dialog>
+<script src="./app.js"></script><script src="./panel.js"></script><script src="./screen-ui.js"></script></body></html>

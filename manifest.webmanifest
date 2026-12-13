@@ -1,0 +1,1 @@
+{"name": "對弈手帖", "short_name": "對弈手帖", "display": "standalone", "start_url": "./", "scope": "./", "theme_color": "#103b40", "background_color": "#f5f3ee", "icons": [{"src": "./192.png", "sizes": "192x192", "type": "image/png"}, {"src": "./512.png", "sizes": "512x512", "type": "image/png"}]}
