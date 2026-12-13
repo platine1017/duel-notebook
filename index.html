@@ -18,8 +18,12 @@ main{max-width:740px}section{padding:18px}.file,button{display:inline-block;marg
 <div id="setup"><h2>先載入圖庫</h2>首次使用請選取「私人辨識資料.json」。圖庫只存在此瀏覽器。加入主畫面後若未顯示，請在主畫面版本再匯入一次。</div>
 <label class="file">匯入私人辨識資料<input id="private" type="file" hidden accept=".json"></label>
 <button class="main" id="scanOpen" disabled>＋ 辨識新一場</button>
-<p class="muted">選取紅藍兩張陣容詳情，順序不限。離線版可辨識、匯出陣容及記手記。模擬請在電腦版匯入陣容。</p><div role="status" id="notice"></div></section>
-<div id="result" hidden><button id="export" class="main">匯出陣容給電腦版</button><section class="red" id="red"></section><section class="blue" id="blue"></section></div></div>
+<p class="muted">選取紅藍兩張陣容詳情，順序不限。離線版可辨識、匯出陣容及記手記。連上 Tailscale 後可交給電腦模擬。</p><div role="status" id="notice"></div></section>
+<section><strong>家中電腦</strong><p class="muted">電腦開啟「外出連線」，兩端登入同一個 Tailscale 帳號。首次請填入電腦顯示的私人網址。</p>
+<label>私人網址<input id="remoteHost" type="url" autocomplete="off" spellcheck="false" placeholder="https://…ts.net:8443" style="display:block;width:100%;box-sizing:border-box;margin:8px 0"></label>
+<button id="remoteOpen">查看進度與戰報</button>
+<p id="remoteMsg" role="status"></p></section>
+<div id="result" hidden><button id="sendTeam" class="main">帶入十席，前往電腦模擬</button> <button id="export">匯出陣容給電腦版</button><section class="red" id="red"></section><section class="blue" id="blue"></section></div></div>
 <iframe id="records" title="對局手記" hidden src="./notes.html"></iframe></main><dialog id="capture">
 <div class="line"><h2>匯入新一場</h2><button id="scanClose">暫存並關閉</button></div>
 <p>陣容詳情截圖會自動分紅藍，先貼哪方都可以。也可以貼上整隊文字。所有辨識都在本機完成。</p>

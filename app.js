@@ -31,3 +31,18 @@ for(const key of ['roster','journal'])$(key).onclick=()=>{
 new MutationObserver(()=>{for(const tr of $('draft').rows)for(const [i,td]of [...tr.cells].entries())td.dataset.field=['席','式神','御魂',...titles][i]}).observe($('draft'),{childList:true,subtree:true});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>$('connect').textContent='離線檔案就緒　·　可加入主畫面').catch(()=>$('connect').textContent='未完成離線安裝');
 else $('connect').textContent='請使用 HTTPS 開啟';
+
+function openPC(withTeam){
+ const field=$('remoteHost'),url=field.value.trim();
+ if(!/^https:\/\/[a-z0-9-]+\.[a-z0-9-]+\.ts\.net:8443\/?$/i.test(url)){
+  $('remoteMsg').textContent='請填入「外出連線」顯示的完整 https 私人網址，含末尾的 8443。';
+  field.focus();return
+ }
+ const origin=new URL(url).origin;
+ if(withTeam&&(!model.red||!model.blue))return say('請先確認兩隊陣容');
+ localStorage.setItem('duel.pc',origin);
+ window.open(origin+'/'+(withTeam?'#team='+encodeURIComponent(JSON.stringify(model)):''),'_blank','noopener,noreferrer')
+}
+$('remoteHost').value=localStorage.getItem('duel.pc')||'';
+$('remoteOpen').onclick=()=>openPC(false);
+$('sendTeam').onclick=()=>openPC(true);
